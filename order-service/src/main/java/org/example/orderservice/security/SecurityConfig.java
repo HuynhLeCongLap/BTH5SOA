@@ -11,6 +11,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.http.HttpMethod;
 
 @Configuration
 public class SecurityConfig {
@@ -25,15 +26,24 @@ public class SecurityConfig {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf().disable()
-                .authorizeRequests()
-                .antMatchers("/auth/**").permitAll()       // public endpoint
-                .antMatchers("/orders/**").authenticated() // bảo vệ orders
-                .anyRequest().permitAll()
-                .and()
-                .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
 
-        // Thêm JWT filter trước UsernamePasswordAuthenticationFilter
+        http
+            .csrf().disable() // Tắt CSRF vì dùng JWT
+            .authorizeRequests()
+                // Public pages, static resources, form logout, GET xóa order từ browser
+                .antMatchers(
+                    "/auth/**",
+                    "/orders-page", "/orders-page/**",
+                    "/css/**", "/js/**", "/images/**",
+                    "/logout"
+                ).permitAll()
+                .antMatchers(HttpMethod.GET, "/orders/delete/**").permitAll() // ✅ cho GET xóa order
+                // API cần JWT
+                .antMatchers("/orders/**").authenticated()
+                .anyRequest().permitAll()
+            .and()
+            .sessionManagement().sessionCreationPolicy(SessionCreationPolicy.STATELESS);
+
         http.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();

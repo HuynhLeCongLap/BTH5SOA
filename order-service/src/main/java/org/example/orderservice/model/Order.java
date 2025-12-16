@@ -2,7 +2,7 @@ package org.example.orderservice.model;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import javax.persistence.*;
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -26,19 +26,17 @@ public class Order {
     @Column(name = "status", nullable = false)
     private String status = "PENDING";
 
-    @Column(name = "created_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP")
-    private Timestamp createdAt;
+    @Column(name = "created_at", nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
-    @Column(name = "updated_at", columnDefinition = "TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP")
-    private Timestamp updatedAt;
+    @Column(name = "updated_at")
+    private LocalDateTime updatedAt = LocalDateTime.now();
 
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, fetch = FetchType.LAZY, orphanRemoval = true)
     @JsonManagedReference
     private List<OrderItem> items = new ArrayList<>();
 
-    // ========================
     // Getters & Setters
-    // ========================
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
 
@@ -54,11 +52,11 @@ public class Order {
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
 
-    public Timestamp getCreatedAt() { return createdAt; }
-    public void setCreatedAt(Timestamp createdAt) { this.createdAt = createdAt; }
+    public LocalDateTime getCreatedAt() { return createdAt; }
+    public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
 
-    public Timestamp getUpdatedAt() { return updatedAt; }
-    public void setUpdatedAt(Timestamp updatedAt) { this.updatedAt = updatedAt; }
+    public LocalDateTime getUpdatedAt() { return updatedAt; }
+    public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
 
     public List<OrderItem> getItems() { return items; }
     public void setItems(List<OrderItem> items) {
@@ -68,9 +66,7 @@ public class Order {
         }
     }
 
-    // ========================
-    // Utility methods
-    // ========================
+    // Utility
     public void addItem(OrderItem item) {
         if (item != null) {
             items.add(item);
@@ -85,7 +81,6 @@ public class Order {
         }
     }
 
-    // 🔹 Tự động tính tổng giá trị đơn hàng
     public void recalcTotalAmount() {
         this.totalAmount = items.stream()
                 .mapToDouble(i -> i.getTotalPrice() != null ? i.getTotalPrice() : 0.0)

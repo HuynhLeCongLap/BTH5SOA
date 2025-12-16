@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Products Reports</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f4f4f4; }
+    </style>
+</head>
+<body>
+<h1>Products Reports</h1>
+<table>
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Order Report ID</th>
+        <th>Product ID</th>
+        <th>Total Sold</th>
+        <th>Revenue</th>
+        <th>Cost</th>
+        <th>Profit</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="p : ${products}">
+        <td th:text="${p.id}">1</td>
+        <td th:text="${p.orderReportId}">1</td>
+        <td th:text="${p.productId}">1</td>
+        <td th:text="${p.totalSold}">0</td>
+        <td th:text="${p.revenue}">0.0</td>
+        <td th:text="${p.cost}">0.0</td>
+        <td th:text="${p.profit}">0.0</td>
+    </tr>
+    </tbody>
+</table>
+</body>
+</html>

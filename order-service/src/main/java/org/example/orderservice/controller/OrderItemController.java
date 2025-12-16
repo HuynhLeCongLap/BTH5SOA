@@ -8,7 +8,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.sql.Timestamp;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -25,17 +25,13 @@ public class OrderItemController {
         this.orderRepository = orderRepository;
     }
 
-    /**
-     * 🟢 Lấy danh sách tất cả mặt hàng trong đơn hàng
-     */
+    /** 🟢 Lấy danh sách tất cả mặt hàng trong đơn hàng */
     @GetMapping
     public ResponseEntity<List<OrderItem>> getAllItems() {
         return ResponseEntity.ok(orderItemRepository.findAll());
     }
 
-    /**
-     * 🟢 Lấy thông tin chi tiết một mặt hàng
-     */
+    /** 🟢 Lấy thông tin chi tiết một mặt hàng */
     @GetMapping("/{id}")
     public ResponseEntity<OrderItem> getItemById(@PathVariable Long id) {
         return orderItemRepository.findById(id)
@@ -43,9 +39,7 @@ public class OrderItemController {
                 .orElse(ResponseEntity.notFound().build());
     }
 
-    /**
-     * 🟡 Tạo mặt hàng mới (gắn vào một đơn hàng đã có)
-     */
+    /** 🟡 Tạo mặt hàng mới (gắn vào một đơn hàng đã có) */
     @PostMapping
     @Transactional
     public ResponseEntity<?> createItem(@RequestBody OrderItem item) {
@@ -57,7 +51,7 @@ public class OrderItemController {
                 .map(order -> {
                     item.setOrder(order);
                     item.recalcTotalPrice();
-                    Timestamp now = new Timestamp(System.currentTimeMillis());
+                    LocalDateTime now = LocalDateTime.now();
                     item.setCreatedAt(now);
                     item.setUpdatedAt(now);
 
@@ -67,7 +61,7 @@ public class OrderItemController {
                     order.recalcTotalAmount();
                     orderRepository.save(order);
 
-                    return ResponseEntity.ok(item);  // ResponseEntity<OrderItem> vẫn được coi là ResponseEntity<?>
+                    return ResponseEntity.ok(item);
                 });
 
         return result.orElseGet(() ->
@@ -76,10 +70,7 @@ public class OrderItemController {
         );
     }
 
-
-    /**
-     * 🟠 Cập nhật mặt hàng
-     */
+    /** 🟠 Cập nhật mặt hàng */
     @PutMapping("/{id}")
     @Transactional
     public ResponseEntity<?> updateItem(@PathVariable Long id, @RequestBody OrderItem itemDetails) {
@@ -88,7 +79,7 @@ public class OrderItemController {
             item.setQuantity(itemDetails.getQuantity());
             item.setUnitPrice(itemDetails.getUnitPrice());
             item.recalcTotalPrice();
-            item.setUpdatedAt(new Timestamp(System.currentTimeMillis()));
+            item.setUpdatedAt(LocalDateTime.now());
 
             orderItemRepository.save(item);
 
@@ -102,9 +93,7 @@ public class OrderItemController {
         }).orElse(ResponseEntity.notFound().build());
     }
 
-    /**
-     * 🔴 Xóa một mặt hàng
-     */
+    /** 🔴 Xóa một mặt hàng */
     @DeleteMapping("/{id}")
     @Transactional
     public ResponseEntity<?> deleteItem(@PathVariable Long id) {

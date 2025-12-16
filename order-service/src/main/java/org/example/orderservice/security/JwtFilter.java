@@ -27,13 +27,28 @@ public class JwtFilter extends OncePerRequestFilter {
                                     FilterChain filterChain)
             throws ServletException, IOException {
 
+        String path = request.getRequestURI();
+
+        // 1️⃣ Bỏ qua FILTER cho tất cả URL PUBLIC
+        if (path.startsWith("/auth")
+                || path.startsWith("/orders-page")
+                || path.startsWith("/css")
+                || path.startsWith("/js")
+                || path.startsWith("/images")) {
+
+            filterChain.doFilter(request, response);
+            return;
+        }
+
+        // 2️⃣ Các API khác → kiểm tra token nếu có
         String authHeader = request.getHeader("Authorization");
         String token = null;
         String username = null;
 
-        // Lấy token từ header
+        // Lấy token từ header Authorization
         if (authHeader != null && authHeader.startsWith("Bearer ")) {
             token = authHeader.substring(7);
+
             try {
                 username = jwtUtil.extractUsername(token);
             } catch (Exception e) {
@@ -43,14 +58,21 @@ public class JwtFilter extends OncePerRequestFilter {
             }
         }
 
-        // Nếu có token và chưa có Authentication
+        // 3️⃣ Nếu có token hợp lệ → set Authentication
         if (username != null && SecurityContextHolder.getContext().getAuthentication() == null) {
+
             if (jwtUtil.validateToken(token, username)) {
+
                 UsernamePasswordAuthenticationToken authToken =
-                        new UsernamePasswordAuthenticationToken(username, null, new ArrayList<>());
+                        new UsernamePasswordAuthenticationToken(
+                                username,
+                                null,
+                                new ArrayList<>()
+                        );
 
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
+
             } else {
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 response.getWriter().write("{\"error\":\"Invalid token\"}");
@@ -58,6 +80,7 @@ public class JwtFilter extends OncePerRequestFilter {
             }
         }
 
+        // 4️⃣ Cho request tiếp tục
         filterChain.doFilter(request, response);
     }
 }

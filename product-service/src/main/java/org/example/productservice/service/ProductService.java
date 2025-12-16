@@ -4,6 +4,7 @@ import org.example.productservice.model.Product;
 import org.example.productservice.repository.ProductRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -32,8 +33,8 @@ public class ProductService {
                     product.setName(updatedProduct.getName());
                     product.setDescription(updatedProduct.getDescription());
                     product.setPrice(updatedProduct.getPrice());
+                    product.setCost(updatedProduct.getCost());
                     product.setQuantity(updatedProduct.getQuantity());
-                    product.setUpdatedAt(updatedProduct.getUpdatedAt());
                     return repository.save(product);
                 })
                 .orElseThrow(() -> new RuntimeException("Product not found"));
@@ -42,4 +43,17 @@ public class ProductService {
     public void deleteProduct(int id) {
         repository.deleteById(id);
     }
+
+    // ✅ Giảm tồn kho
+    @Transactional
+    public Product decreaseQuantity(int id, int amount) {
+        Product product = repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Product not found"));
+        if (product.getQuantity() < amount) {
+            throw new RuntimeException("Không đủ tồn kho cho sản phẩm: " + product.getName());
+        }
+        product.setQuantity(product.getQuantity() - amount);
+        return repository.save(product);
+    }
+    
 }
